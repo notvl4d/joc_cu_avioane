@@ -1,0 +1,28 @@
+--!strict
+-- Approximate flight settings for this game's arcade handling.
+return {
+	Id = "Su30MKI",
+	DisplayName = "Sukhoi Su-30MKI",
+	Country = "India",
+	Faction = "BRICS",
+	Class = "Fighter",
+	SpawnCost = 100,
+	Health = 120,
+	EmptyMass = 18400,
+	MaxTakeoffMass = 38800,
+	MaxThrust = 246000,
+	DryThrust = 150000,
+	WingArea = 62,
+	MaxSpeed = 555,
+	StallSpeed = 55,
+	MaxG = 8,
+	RollRate = 180,
+	Ceiling = 15000,
+	FuelTime = 900,
+	Stealth = false,
+	Propeller = false,
+	Afterburner = true,
+	Guns = { { Weapon = "GSh301", Ammo = 240 } },
+	Countermeasures = { Flares = 20, Chaff = 20 },
+	Loadouts = { { Name = "Air patrol", Pylons = { "R73", "R73" } } },
+}

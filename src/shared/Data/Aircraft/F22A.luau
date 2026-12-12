@@ -1,0 +1,28 @@
+--!strict
+-- Approximate flight settings for this game's arcade handling.
+return {
+	Id = "F22A",
+	DisplayName = "F-22 Raptor",
+	Country = "USA",
+	Faction = "NATO",
+	Class = "Fighter",
+	SpawnCost = 100,
+	Health = 120,
+	EmptyMass = 19700,
+	MaxTakeoffMass = 38000,
+	MaxThrust = 312000,
+	DryThrust = 208000,
+	WingArea = 78,
+	MaxSpeed = 620,
+	StallSpeed = 55,
+	MaxG = 8,
+	RollRate = 180,
+	Ceiling = 15000,
+	FuelTime = 900,
+	Stealth = true,
+	Propeller = false,
+	Afterburner = true,
+	Guns = { { Weapon = "M61A1", Ammo = 240 } },
+	Countermeasures = { Flares = 20, Chaff = 20 },
+	Loadouts = { { Name = "Air patrol", Pylons = { "AIM9X", "AIM9X" } } },
+}

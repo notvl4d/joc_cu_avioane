@@ -1,0 +1,28 @@
+--!strict
+-- Approximate flight settings for this game's arcade handling.
+return {
+	Id = "B52H",
+	DisplayName = "B-52H Stratofortress",
+	Country = "USA",
+	Faction = "NATO",
+	Class = "Bomber",
+	SpawnCost = 175,
+	Health = 160,
+	EmptyMass = 83000,
+	MaxTakeoffMass = 219600,
+	MaxThrust = 608000,
+	DryThrust = 608000,
+	WingArea = 371,
+	MaxSpeed = 280,
+	StallSpeed = 60,
+	MaxG = 3,
+	RollRate = 45,
+	Ceiling = 10000,
+	FuelTime = 900,
+	Stealth = false,
+	Propeller = false,
+	Afterburner = false,
+	Guns = {},
+	Countermeasures = { Flares = 20, Chaff = 20 },
+	Loadouts = { { Name = "Objective bombs", Pylons = { "PracticeBomb", "PracticeBomb" } } },
+}

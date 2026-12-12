@@ -1,0 +1,28 @@
+--!strict
+-- Approximate flight settings for this game's arcade handling.
+return {
+	Id = "Su57",
+	DisplayName = "Sukhoi Su-57",
+	Country = "Russia",
+	Faction = "BRICS",
+	Class = "Fighter",
+	SpawnCost = 100,
+	Health = 120,
+	EmptyMass = 18500,
+	MaxTakeoffMass = 35000,
+	MaxThrust = 290000,
+	DryThrust = 175000,
+	WingArea = 79,
+	MaxSpeed = 590,
+	StallSpeed = 55,
+	MaxG = 8,
+	RollRate = 180,
+	Ceiling = 15000,
+	FuelTime = 900,
+	Stealth = true,
+	Propeller = false,
+	Afterburner = true,
+	Guns = { { Weapon = "GSh301", Ammo = 240 } },
+	Countermeasures = { Flares = 20, Chaff = 20 },
+	Loadouts = { { Name = "Air patrol", Pylons = { "R73", "R73" } } },
+}

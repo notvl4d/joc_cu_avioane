@@ -6,13 +6,13 @@ function SpawnMenu.new(gui: ScreenGui)
 	panel.Name = "SpawnMenu"
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Position = UDim2.fromScale(0.5, 0.5)
-	panel.Size = UDim2.new(1, -32, 0, 270)
+	panel.Size = UDim2.new(1, -32, 0, 397)
 	panel.BackgroundColor3 = Color3.fromRGB(18, 27, 38)
 	panel.BorderSizePixel = 0
 	panel.Parent = gui
 
 	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(440, 270)
+	limit.MaxSize = Vector2.new(440, 397)
 	limit.Parent = panel
 
 	local padding = Instance.new("UIPadding")
@@ -44,14 +44,14 @@ function SpawnMenu.new(gui: ScreenGui)
 	balance.Parent = panel
 
 	local aircraft = heading:Clone()
-	aircraft.LayoutOrder = 2
+	aircraft.LayoutOrder = 3
 	aircraft.Size = UDim2.new(1, 0, 0, 34)
 	aircraft.TextSize = 17
 	aircraft.TextWrapped = true
 	aircraft.Parent = panel
 
 	local point = Instance.new("TextButton")
-	point.LayoutOrder = 3
+	point.LayoutOrder = 4
 	point.Size = UDim2.new(1, 0, 0, 38)
 	point.BackgroundColor3 = Color3.fromRGB(41, 57, 75)
 	point.BorderSizePixel = 0
@@ -61,18 +61,19 @@ function SpawnMenu.new(gui: ScreenGui)
 	point.Parent = panel
 
 	local submit = point:Clone()
-	submit.LayoutOrder = 4
+	submit.LayoutOrder = 5
 	submit.Text = "Spawn"
 	submit.Parent = panel
 
 	local status = balance:Clone()
-	status.LayoutOrder = 5
+	status.LayoutOrder = 6
 	status.Size = UDim2.new(1, 0, 0, 42)
 	status.TextWrapped = true
 	status.TextYAlignment = Enum.TextYAlignment.Top
 	status.Parent = panel
 
 	return {
+		Panel = panel,
 		Heading = heading,
 		Aircraft = aircraft,
 		Status = status,
