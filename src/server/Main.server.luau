@@ -20,7 +20,7 @@ end
 -- Remotes from docs/DESIGN.md 7.6
 local remotes = Instance.new("Folder")
 remotes.Name = "Remotes"
-for _, name in { "RequestSpawn", "SpawnResult", "Notify", "Crash", "ChooseTeam", "LeaveAircraft" } do
+for _, name in { "RequestSpawn", "SpawnResult", "Notify", "Crash", "ChooseTeam", "LeaveAircraft", "EnginePower" } do
 	local remote = Instance.new("RemoteEvent")
 	remote.Name = name
 	remote.Parent = remotes

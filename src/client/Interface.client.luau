@@ -76,6 +76,32 @@ remotes.SpawnResult.OnClientEvent:Connect(function(ok, reason)
 		open = false
 	end
 end)
+local Controls = require(script.Parent.Systems.Controls)
+local function marker(symbol)
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromOffset(28, 28)
+	label.AnchorPoint = Vector2.new(0.5, 0.5)
+	label.TextColor3 = Color3.fromRGB(180, 245, 210)
+	label.TextStrokeTransparency = 0.3
+	label.TextSize = 23
+	label.Text = symbol
+	label.Parent = gui
+	return label
+end
+local aim, nose = marker("○"), marker("+")
+game:GetService("RunService").RenderStepped:Connect(function()
+	local plane = workspace.Aircraft:FindFirstChild(tostring(player.UserId))
+	local body = plane and plane.PrimaryPart
+	for label, direction in { [aim] = Controls.direction(), [nose] = body and body.CFrame.LookVector or Vector3.zAxis } do
+		label.Visible = false
+		if body and plane:GetAttribute("Pilot") == player.UserId then
+			local p, visible = workspace.CurrentCamera:WorldToScreenPoint(body.Position + direction * 3000)
+			label.Visible = visible
+			label.Position = UDim2.fromOffset(p.X, p.Y)
+		end
+	end
+end)
 while gui.Parent do
 	local team = player.Team
 	local model = workspace.Aircraft:FindFirstChild(tostring(player.UserId))

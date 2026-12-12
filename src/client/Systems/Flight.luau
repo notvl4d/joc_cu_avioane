@@ -43,14 +43,10 @@ local function attach(model: Model)
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { model, player.Character }
 	local gear = body.Position.Y - (box.Y - size.Y / 2) + 1.5 -- ray length from Body to just under the wheels
-	local onGround = workspace:Raycast(body.Position, Vector3.new(0, -gear, 0), params) ~= nil
 
 	local velocity = body.AssemblyLinearVelocity / WS
-	if not onGround and velocity.Magnitude < spec.StallSpeed then
-		velocity = body.CFrame.LookVector * spec.StallSpeed * 2 -- air spawn: start at flying speed
-	end
-	local state = FlightModel.new(body.CFrame.Rotation, velocity, if onGround then 0 else 0.8)
-
+	Controls.reset(body.CFrame.LookVector)
+	local state = FlightModel.new(body.CFrame.Rotation, velocity, 0)
 	local attachment = Instance.new("Attachment")
 	attachment.Parent = body
 	local linear = Instance.new("LinearVelocity")
@@ -108,7 +104,13 @@ RunService.PreSimulation:Connect(function(dt)
 
 	local s = c.state
 	local groundHit = workspace:Raycast(c.body.Position, Vector3.new(0, -c.gear, 0), c.params)
-	FlightModel.step(s, c.spec, Controls.read(dt), dt, groundHit ~= nil and s.velocity.Y <= 1)
+	local controls = Controls.read(s.rotation)
+	controls.boost = controls.boost and c.spec.Afterburner ~= false and s.fuel > 0
+	if os.clock() - (c.lastUpdate or 0) > 0.15 then
+		c.lastUpdate = os.clock()
+		remotes.EnginePower:FireServer(s.throttle, controls.boost)
+	end
+	FlightModel.step(s, c.spec, controls, dt, groundHit ~= nil and s.velocity.Y <= 1)
 	if s.crashed then
 		remotes.Crash:FireServer()
 		return release()

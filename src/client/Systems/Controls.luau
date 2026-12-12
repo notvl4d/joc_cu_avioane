@@ -1,39 +1,48 @@
--- Keyboard + mouse input. The mouse acts as a spring-loaded stick: move it to deflect, it re-centres when still.
-local UserInputService = game:GetService("UserInputService")
-
-local SENSITIVITY = 0.004 -- stick travel per pixel of mouse movement
-local STICK_RETURN = 1.5 -- re-centring speed, per second
-
-local stick = Vector2.zero
-
-UserInputService.InputChanged:Connect(function(input)
+local input = game:GetService("UserInputService")
+local Controls = { sensitivity = 1 }
+local heading, elevation = 0, 0
+function Controls.reset(look)
+	heading = math.atan2(-look.X, -look.Z)
+	elevation = math.asin(math.clamp(look.Y, -1, 1))
+end
+function Controls.direction()
+	return CFrame.fromOrientation(elevation, heading, 0).LookVector
+end
+input.InputChanged:Connect(function(event)
 	if
-		input.UserInputType == Enum.UserInputType.MouseMovement
-		and UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter
+		input.MouseBehavior == Enum.MouseBehavior.LockCenter
+		and event.UserInputType == Enum.UserInputType.MouseMovement
+		and not input:IsKeyDown(Enum.KeyCode.LeftAlt)
+		and not input:GetFocusedTextBox()
 	then
-		local moved = stick + Vector2.new(input.Delta.X, -input.Delta.Y) * SENSITIVITY
-		stick = Vector2.new(math.clamp(moved.X, -1, 1), math.clamp(moved.Y, -1, 1))
+		heading -= event.Delta.X * 0.0025 * Controls.sensitivity
+		elevation = math.clamp(elevation - event.Delta.Y * 0.0025 * Controls.sensitivity, -1.47, 1.47)
 	end
 end)
-
-local function key(code: Enum.KeyCode): number
-	return if UserInputService:IsKeyDown(code) then 1 else 0
+local function key(k)
+	return if input:IsKeyDown(k) and not input:GetFocusedTextBox() then 1 else 0
 end
-
-local Controls = {}
-
-function Controls.read(dt: number)
-	stick *= math.exp(-STICK_RETURN * dt)
-	if UserInputService:GetFocusedTextBox() then -- typing in chat
-		return { pitch = stick.Y, roll = stick.X, yaw = 0, throttle = 0 }
-	end
-	local K = Enum.KeyCode
+function Controls.read(rotation)
+	local k = Enum.KeyCode
+	local target = rotation:VectorToObjectSpace(Controls.direction())
+	local yaw = math.atan2(target.X, -target.Z)
+	local bank = math.asin(math.clamp(-rotation.RightVector.Y, -1, 1))
 	return {
-		pitch = math.clamp(stick.Y + key(K.Up) - key(K.Down), -1, 1),
-		roll = math.clamp(stick.X + key(K.Right) - key(K.Left), -1, 1),
-		yaw = key(K.D) - key(K.A),
-		throttle = key(K.W) - key(K.S),
+		pitch = math.clamp(math.atan2(target.Y, -target.Z) * 2, -1, 1),
+		roll = math.clamp(yaw * 1.6 - bank * 0.9 + key(k.D) - key(k.A), -1, 1),
+		yaw = math.clamp(yaw * 2, -1, 1),
+		throttle = key(k.W) - key(k.S),
+		boost = key(k.LeftShift) > 0,
 	}
 end
-
+input.InputBegan:Connect(function(event, used)
+	if used or input.MouseBehavior ~= Enum.MouseBehavior.LockCenter then
+		return
+	end
+	if event.KeyCode == Enum.KeyCode.LeftBracket then
+		Controls.sensitivity = math.max(0.25, Controls.sensitivity - 0.25)
+	elseif event.KeyCode == Enum.KeyCode.RightBracket then
+		Controls.sensitivity = math.min(3, Controls.sensitivity + 0.25)
+	end
+end)
 return Controls

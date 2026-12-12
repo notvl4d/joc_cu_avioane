@@ -7,6 +7,8 @@ local SMOOTHING = 8 -- higher = chase camera follows rotation more tightly
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
+local Controls = require(script.Parent.Controls)
+local orbit = Vector2.zero
 local cockpit = false
 local smoothRotation = CFrame.identity
 local sizedModel: Model? = nil
@@ -48,7 +50,15 @@ RunService:BindToRenderStep("AircraftCamera", Enum.RenderPriority.Camera.Value +
 			then seat.WorldCFrame
 			else body.CFrame * CFrame.new(0, size.Y * 0.3, -size.Z * 0.25)
 	else
-		smoothRotation = smoothRotation:Lerp(body.CFrame.Rotation, 1 - math.exp(-SMOOTHING * dt))
+		local direction = Controls.direction()
+		if UserInputService:IsKeyDown(Enum.KeyCode.LeftAlt) then
+			orbit += UserInputService:GetMouseDelta() * 0.004
+			orbit = Vector2.new(orbit.X, math.clamp(orbit.Y, -1.3, 1.3))
+		else
+			orbit = Vector2.zero
+		end
+		local view = CFrame.lookAlong(Vector3.zero, direction) * CFrame.fromOrientation(-orbit.Y, -orbit.X, 0)
+		smoothRotation = smoothRotation:Lerp(view, 1 - math.exp(-SMOOTHING * dt))
 		camera.CFrame = CFrame.new(body.Position)
 			* smoothRotation
 			* CFrame.new(0, size.Y * 0.5 + 3, size.Z * 0.9 + 15)

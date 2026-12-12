@@ -10,7 +10,7 @@ local BRAKE_DECEL = 8 -- m/s²
 local THROTTLE_RATE = 0.5 -- full range in 2 s
 local HARD_LANDING_SINK = 12 -- m/s
 
-export type Input = { pitch: number, roll: number, yaw: number, throttle: number }
+export type Input = { pitch: number, roll: number, yaw: number, throttle: number, boost: boolean? }
 export type State = {
 	rotation: CFrame,
 	velocity: Vector3,
@@ -45,7 +45,7 @@ end
 function FlightModel.step(s: State, spec: any, input: Input, dt: number, onGround: boolean)
 	s.throttle = math.clamp(s.throttle + input.throttle * THROTTLE_RATE * dt, 0, 1)
 	if spec.FuelTime then
-		s.fuel = math.max(s.fuel - s.throttle * dt / spec.FuelTime, 0)
+		s.fuel = math.max(s.fuel - (if input.boost then 2.5 else s.throttle) * dt / spec.FuelTime, 0)
 	end
 
 	-- Rotation: control authority fades below stall speed; pitch rate is capped so the turn stays within MaxG.
@@ -75,7 +75,7 @@ function FlightModel.step(s: State, spec: any, input: Input, dt: number, onGroun
 	-- Forces along the flight path: thrust, drag (balances full thrust at MaxSpeed), gravity.
 	local forward = rotation.LookVector
 	local mass = (spec.EmptyMass + spec.MaxTakeoffMass) / 2
-	local thrust = if s.fuel > 0 then s.throttle * spec.MaxThrust else 0
+	local thrust = if s.fuel > 0 then (if input.boost then spec.MaxThrust else s.throttle * spec.DryThrust) else 0
 	local dragCoefficient = spec.MaxThrust / spec.MaxSpeed ^ 2
 	local drag = dragCoefficient * speed * speed * (1 + 1.5 * (s.gForce / spec.MaxG) ^ 2) -- hard turns bleed energy
 	local dragDir = if speed > 0.01 then s.velocity.Unit else Vector3.zero

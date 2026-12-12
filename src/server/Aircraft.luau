@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Engine = require(script.Parent.Engine)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Data = require(ReplicatedStorage.Shared.Systems.Data)
 
@@ -207,6 +208,7 @@ local function onRequestSpawn(player: Player, aircraftId: any, loadoutIndex: any
 		local box, size = model:GetBoundingBox()
 		model:PivotTo(model:GetPivot() + Vector3.new(0, pivot.Y - (box.Y - size.Y / 2) + 0.5, 0))
 	end
+	Engine.install(model, spec)
 	model.Parent = folder
 
 	local body = model.PrimaryPart :: BasePart
@@ -304,6 +306,25 @@ end
 
 function Aircraft.init(remoteFolder: Folder)
 	remotes = remoteFolder
+	remotes.EnginePower.OnServerEvent:Connect(function(player, power, boost)
+		local a = active[player]
+		if
+			not a
+			or a.model:GetAttribute("Pilot") ~= player.UserId
+			or type(power) ~= "number"
+			or power ~= power
+			or type(boost) ~= "boolean"
+		then
+			return
+		end
+		local now = os.clock()
+		if now - (a.lastPower or 0) < 0.09 then
+			return
+		end
+		a.lastPower = now
+		a.model:SetAttribute("Power", math.clamp(power, 0, 1))
+		a.model:SetAttribute("Afterburner", boost and a.spec.Afterburner ~= false)
+	end)
 	remotes.LeaveAircraft.OnServerEvent:Connect(function(player)
 		local a = active[player]
 		if not a or a.model:GetAttribute("Pilot") ~= player.UserId or a.body.AssemblyLinearVelocity.Magnitude > 6 then
