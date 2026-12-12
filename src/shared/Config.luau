@@ -9,6 +9,7 @@ return {
 
 	WorldScale = 1, -- studs per real metre for gameplay distances/speeds
 	ModelScale = 1 / 0.28, -- studs per real metre for model size
+	SeaLevel = 0, -- Y (studs) of the ocean surface; below it an aircraft is destroyed
 
 	StartingTickets = 1000,
 	StartingSP = 300,

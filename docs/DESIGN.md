@@ -215,7 +215,7 @@ Workspace.Map
     NATO   (Model)   attribute Team = "NATO"
       HQ           Part/Model, attribute Health = 5000
       Spawns       Folder: Parts named "Runway" (plane spawns ON the part, facing its LookVector)
-                           Parts named "Air" (air spawn, 1000 m up)
+                           Parts named "Air" (air spawn at the part itself; place it high, e.g. 1000 m up)
                            Parts named "Helipad"
       AA           Folder: Models, attribute AAType = "Gun" | "ShortSAM" | "LongSAM",
                            each with a Part "Turret" (code rotates it) and an Attachment "Muzzle" in Turret
@@ -226,6 +226,7 @@ Workspace.Map
       Spawns       (airfield islands only, same as bases)
       AA           (same as bases)
 ```
+The **ocean surface is at Y = 0** (`Config.SeaLevel`). Land, runways and bases sit above it, and an aircraft below it is destroyed.
 If parts are missing (e.g. Vlad testing with no map), code spawns aircraft at (0, 1000, 0) in the air.
 
 ### 7.4 Models (`ReplicatedStorage.Assets`, built/imported in Studio by the friend)
@@ -263,7 +264,7 @@ Models are drawn bigger (3.57 studs per metre) so planes look right up close. Th
 | `RequestSpawn` | client → server | `aircraftId: string, loadoutIndex: number, spawnName: string` | UI (spawn menu) |
 | `SpawnResult` | server → client | `ok: boolean, reason: string?` | UI |
 | `Notify` | server → client(s) | `kind: string, text: string` (kinds: "Kill", "Death", "Capture", "NukeWarning", "Info") | UI (kill feed, banners) |
-| `Fire`, `SelectWeapon`, `Countermeasure`, `RequestLock` | client → server | internal | Claude's systems only |
+| `Fire`, `SelectWeapon`, `Countermeasure`, `RequestLock`, `Crash` | client → server | internal | Claude's systems only |
 
 Spawn names: `"Base"`, `"Base_Air"`, `"Base_Helipad"`, or `"<IslandName>"` for an owned airfield island.
 
