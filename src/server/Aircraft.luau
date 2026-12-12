@@ -1,10 +1,10 @@
--- Spawning, building and destroying player aircraft. The pilot's client simulates flight (network owner);
--- the server checks that movement stays physically possible.
+-- Server-owned hangar, boarding and aircraft lifecycle.
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local FlightOps = require(script.Parent.FlightOps)
 local Engine = require(script.Parent.Engine)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Data = require(ReplicatedStorage.Shared.Systems.Data)
@@ -58,6 +58,17 @@ local function build(spec): Model
 			if d ~= body then
 				d.CanCollide = false
 				d.Massless = true
+				local hub = d:GetAttribute("Hub")
+				if typeof(hub) == "Vector3" then
+					local rotor = Instance.new("Motor6D")
+					rotor.Name = "PropellerMotor"
+					rotor.Part0 = body
+					rotor.Part1 = d
+					rotor.C0 = CFrame.new(hub)
+					rotor.C1 = d.CFrame:ToObjectSpace(body.CFrame * rotor.C0)
+					rotor.Parent = d
+					continue
+				end
 				local weld = Instance.new("WeldConstraint")
 				weld.Part0 = body
 				weld.Part1 = d
@@ -108,7 +119,11 @@ local function chooseSpawn(team: string, spawnName: string): (CFrame?, boolean |
 	end
 	local pads = spawnParts(team, "Parking")
 	table.sort(pads, function(a, b)
-		return math.abs(a.Position.X) % 15000 < math.abs(b.Position.X) % 15000
+		local foot = spawnParts(team, "Foot")[1]
+		if foot then
+			return (a.Position - foot.Position).Magnitude < (b.Position - foot.Position).Magnitude
+		end
+		return a.Position.X < b.Position.X
 	end)
 	for _, p in pads do
 		if isFree(p.Position) then
@@ -208,6 +223,7 @@ local function onRequestSpawn(player: Player, aircraftId: any, loadoutIndex: any
 		local box, size = model:GetBoundingBox()
 		model:PivotTo(model:GetPivot() + Vector3.new(0, pivot.Y - (box.Y - size.Y / 2) + 0.5, 0))
 	end
+	FlightOps.register(player, model, spec)
 	Engine.install(model, spec)
 	require(script.Parent.Dogfight).install(player, model, spec, loadoutIndex)
 	model.Parent = folder
@@ -229,7 +245,7 @@ local function onRequestSpawn(player: Player, aircraftId: any, loadoutIndex: any
 	weld.Part1 = seat
 	weld.Parent = seat
 	local entry = Instance.new("Attachment")
-	entry.Position = Vector3.new(7, -2, -model:GetExtentsSize().Z * 0.22)
+	entry.Position = Vector3.new(body.Size.X * 0.5 + 3, -body.Size.Y * 0.35, -model:GetExtentsSize().Z * 0.22)
 	entry.Parent = body
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Board aircraft"
@@ -260,13 +276,12 @@ local function onRequestSpawn(player: Player, aircraftId: any, loadoutIndex: any
 		local occupant = seat.Occupant
 		if occupant and occupant.Parent == player.Character then
 			prompt.Enabled = false
-			body.Anchored = false
-			body:SetNetworkOwner(player)
+			body.Anchored = true
 			model:SetAttribute("Pilot", player.UserId)
 		elseif not occupant then
 			local wasFlying = model:GetAttribute("Pilot") == player.UserId
 			model:SetAttribute("Pilot", 0)
-			if wasFlying and body.AssemblyLinearVelocity.Magnitude > 6 then
+			if wasFlying and (model:GetAttribute("Airspeed") or 0) > 6 then
 				Aircraft.destroy(player, "Ejected", false)
 				return
 			end
@@ -307,28 +322,10 @@ end
 
 function Aircraft.init(remoteFolder: Folder)
 	remotes = remoteFolder
-	remotes.EnginePower.OnServerEvent:Connect(function(player, power, boost)
-		local a = active[player]
-		if
-			not a
-			or a.model:GetAttribute("Pilot") ~= player.UserId
-			or type(power) ~= "number"
-			or power ~= power
-			or type(boost) ~= "boolean"
-		then
-			return
-		end
-		local now = os.clock()
-		if now - (a.lastPower or 0) < 0.09 then
-			return
-		end
-		a.lastPower = now
-		a.model:SetAttribute("Power", math.clamp(power, 0, 1))
-		a.model:SetAttribute("Afterburner", boost and a.spec.Afterburner ~= false)
-	end)
+	FlightOps.init(remotes)
 	remotes.LeaveAircraft.OnServerEvent:Connect(function(player)
 		local a = active[player]
-		if not a or a.model:GetAttribute("Pilot") ~= player.UserId or a.body.AssemblyLinearVelocity.Magnitude > 6 then
+		if not a or a.model:GetAttribute("Pilot") ~= player.UserId or (a.model:GetAttribute("Airspeed") or 0) > 6 then
 			return
 		end
 		local params = RaycastParams.new()
@@ -339,6 +336,14 @@ function Aircraft.init(remoteFolder: Folder)
 				pilot.Sit = false
 			end
 		end
+	end)
+	remotes.ReturnAircraft.OnServerEvent:Connect(function(player)
+		local a = active[player]
+		if not a or a.model:GetAttribute("Pilot") ~= 0 or not a.body.Anchored then
+			return
+		end
+		active[player] = nil
+		a.model:Destroy()
 	end)
 	remotes.RequestSpawn.OnServerEvent:Connect(onRequestSpawn)
 	remotes.Crash.OnServerEvent:Connect(function(player)
