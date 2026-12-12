@@ -4,7 +4,6 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local SMOOTHING = 8 -- higher = chase camera follows rotation more tightly
-local IDLE_VIEW = CFrame.lookAt(Vector3.new(0, 300, 600), Vector3.zero) -- shortcut: fixed view when not flying, use a base view once the map exists
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -20,14 +19,23 @@ UserInputService.InputBegan:Connect(function(input, processed)
 end)
 
 RunService:BindToRenderStep("AircraftCamera", Enum.RenderPriority.Camera.Value + 1, function(dt)
-	camera.CameraType = Enum.CameraType.Scriptable
+	camera = workspace.CurrentCamera
+	if not camera then
+		return
+	end
 	local folder = workspace:FindFirstChild("Aircraft")
 	local model = folder and folder:FindFirstChild(tostring(player.UserId))
 	local body = model and model:FindFirstChild("Body")
-	if not (model and body and body:IsA("BasePart")) then
-		camera.CFrame = IDLE_VIEW
+	if not (model and model:GetAttribute("Pilot") == player.UserId and body and body:IsA("BasePart")) then
+		camera.CameraType = Enum.CameraType.Custom
+		local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if h then
+			camera.CameraSubject = h
+		end
+		sizedModel = nil
 		return
 	end
+	camera.CameraType = Enum.CameraType.Scriptable
 	if sizedModel ~= model then
 		sizedModel = model :: Model
 		size = (model :: Model):GetExtentsSize()

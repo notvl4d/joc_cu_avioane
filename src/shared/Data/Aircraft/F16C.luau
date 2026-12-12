@@ -5,7 +5,7 @@ return {
 	Country = "USA",
 	Faction = "NATO",
 	Class = "Fighter",
-	SpawnCost = 300,
+	SpawnCost = 0,
 	Health = 100,
 
 	EmptyMass = 8570,

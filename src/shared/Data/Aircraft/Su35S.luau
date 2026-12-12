@@ -5,7 +5,7 @@ return {
 	Country = "Russia",
 	Faction = "BRICS",
 	Class = "Fighter",
-	SpawnCost = 300,
+	SpawnCost = 0,
 	Health = 100,
 
 	EmptyMass = 19000,

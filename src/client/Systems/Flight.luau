@@ -16,6 +16,16 @@ local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local current = nil
 
 local function release()
+	if current then
+		current.touch:Disconnect()
+		current.linear:Destroy()
+		current.align:Destroy()
+		current.attachment:Destroy()
+		local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if h then
+			h:SetStateEnabled(Enum.HumanoidStateType.Jumping, true)
+		end
+	end
 	current = nil
 	UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 end
@@ -31,7 +41,7 @@ local function attach(model: Model)
 	local box, size = model:GetBoundingBox()
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { model }
+	params.FilterDescendantsInstances = { model, player.Character }
 	local gear = body.Position.Y - (box.Y - size.Y / 2) + 1.5 -- ray length from Body to just under the wheels
 	local onGround = workspace:Raycast(body.Position, Vector3.new(0, -gear, 0), params) ~= nil
 
@@ -57,13 +67,24 @@ local function attach(model: Model)
 	align.CFrame = state.rotation
 	align.Parent = body
 
-	body.Touched:Connect(function(hit)
-		if hit.CanCollide and not hit:IsDescendantOf(model) and FlightModel.isCrashImpact(state.velocity, spec) then
+	local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if h then
+		h:SetStateEnabled(Enum.HumanoidStateType.Jumping, false)
+	end
+	local touch = body.Touched:Connect(function(hit)
+		if
+			not (player.Character and hit:IsDescendantOf(player.Character))
+			and hit.CanCollide
+			and not hit:IsDescendantOf(model)
+			and FlightModel.isCrashImpact(state.velocity, spec)
+		then
 			state.crashed = true
 		end
 	end)
 
 	current = {
+		touch = touch,
+		attachment = attachment,
 		model = model,
 		body = body,
 		spec = spec,
@@ -108,7 +129,17 @@ end)
 local folder = workspace:WaitForChild("Aircraft")
 local function onAircraft(model: Instance)
 	if model:IsA("Model") and model.Name == tostring(player.UserId) then
-		attach(model)
+		local function update()
+			if model:GetAttribute("Pilot") == player.UserId then
+				if not current or current.model ~= model then
+					attach(model)
+				end
+			elseif current and current.model == model then
+				release()
+			end
+		end
+		model:GetAttributeChangedSignal("Pilot"):Connect(update)
+		update()
 	end
 end
 folder.ChildAdded:Connect(onAircraft)

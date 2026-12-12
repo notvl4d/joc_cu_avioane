@@ -73,6 +73,9 @@ function SpawnMenu.new(gui: ScreenGui)
 	status.Parent = panel
 
 	return {
+		Heading = heading,
+		Aircraft = aircraft,
+		Status = status,
 		Point = point,
 		Submit = submit,
 		Update = function(

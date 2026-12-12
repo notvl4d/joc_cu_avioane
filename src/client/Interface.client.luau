@@ -1,167 +1,108 @@
---!strict
 local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
-
-local ui = script.Parent:WaitForChild("UI")
-local FlightHud = require(ui.FlightHud)
-local SpawnMenu = require(ui.SpawnMenu)
+local RS = game:GetService("ReplicatedStorage")
+local Teams = game:GetService("Teams")
+local Data = require(RS.Shared.Systems.Data)
 local player = Players.LocalPlayer
+local remotes = RS:WaitForChild("Remotes")
 local gui = Instance.new("ScreenGui")
 gui.Name = "AircraftInterface"
 gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
-
-local updateHud = FlightHud.new(gui)
-local menu = SpawnMenu.new(gui)
-local aircraftName = tostring(player.UserId)
-local spawnInAir = false
+local menu = require(script.Parent.UI.SpawnMenu).new(gui)
+local hud = require(script.Parent.UI.FlightHud).new(gui)
+local toggle = menu.Point:Clone()
+toggle.Size = UDim2.fromOffset(180, 42)
+toggle.Position = UDim2.new(0, 20, 1, -70)
+toggle.Parent = gui
+local open = false
+local index = 1
+local message = ""
 local pending = false
-local awaitingAircraftUntil: number? = nil
-local rejection = ""
-local resultRemote: RemoteEvent? = nil
-local resultConnection: RBXScriptConnection? = nil
-
-type AircraftData = {
-	Id: string,
-	DisplayName: string,
-	Faction: string,
-	SpawnCost: number,
-}
-local dataCache: { [ModuleScript]: AircraftData } = {}
-
-local function findAircraft(): Model?
-	local folder = Workspace:FindFirstChild("Aircraft")
-	local aircraft = folder and folder:FindFirstChild(aircraftName)
-	return if aircraft and aircraft:IsA("Model") then aircraft else nil
+local roster = {}
+for _, spec in Data.Aircraft do
+	table.insert(roster, spec)
 end
-
-local function findRemote(name: string): RemoteEvent?
-	local folder = ReplicatedStorage:FindFirstChild("Remotes")
-	local remote = folder and folder:FindFirstChild(name)
-	return if remote and remote:IsA("RemoteEvent") then remote else nil
-end
-
-local function findAircraftData(team: string?): AircraftData?
-	local shared = ReplicatedStorage:FindFirstChild("Shared")
-	local data = shared and shared:FindFirstChild("Data")
-	local roster = data and data:FindFirstChild("Aircraft")
-	if not roster or not team then
-		return nil
-	end
-	local selected: AircraftData? = nil
-	for _, module in roster:GetChildren() do
-		if module:IsA("ModuleScript") then
-			local entry = dataCache[module]
-			if not entry then
-				entry = require(module) :: AircraftData
-				dataCache[module] = entry
-			end
-			if entry.Faction == team and (not selected or entry.Id < selected.Id) then
-				selected = entry
-			end
+table.sort(roster, function(a, b)
+	return a.DisplayName < b.DisplayName
+end)
+local function choices(team)
+	local items = {}
+	for _, spec in roster do
+		if spec.Faction == team then
+			table.insert(items, spec)
 		end
 	end
-	return selected
+	return items
 end
-
-local function bindSpawnResult()
-	local remote = findRemote("SpawnResult")
-	if remote == resultRemote then
-		return
+local function teamLabel(name)
+	local names = {}
+	for _, spec in choices(name) do
+		table.insert(names, spec.Id)
 	end
-	if resultConnection then
-		resultConnection:Disconnect()
-	end
-	resultRemote = remote
-	resultConnection = nil
-	pending = false
-	if remote then
-		resultConnection = remote.OnClientEvent:Connect(function(ok: boolean, reason: string?)
-			if not pending then
-				return
-			end
-			pending = false
-			if ok then
-				awaitingAircraftUntil = os.clock() + 10
-			else
-				rejection = if reason and reason ~= "" then reason else "Spawn request declined."
-			end
-		end)
-	end
+	return name .. "  ·  " .. #Teams[name]:GetPlayers() .. " pilots  ·  " .. table.concat(names, " / ")
 end
-
-local function readSpawnOptions()
-	local team = if player.Team then player.Team.Name else nil
-	local spAttribute = player:GetAttribute("SP")
-	local sp = if typeof(spAttribute) == "number" then spAttribute else nil
-	return team, sp, findAircraftData(team), findRemote("RequestSpawn")
-end
-
+toggle.Activated:Connect(function()
+	open = not open
+	message = ""
+end)
 menu.Point.Activated:Connect(function()
-	spawnInAir = not spawnInAir
+	if not player.Team then
+		remotes.ChooseTeam:FireServer("NATO")
+		return
+	end
+	local n = #choices(player.Team.Name)
+	if n > 0 then
+		index = index % n + 1
+	end
 end)
-
 menu.Submit.Activated:Connect(function()
-	bindSpawnResult()
-	local _, sp, plane, request = readSpawnOptions()
-	if pending or awaitingAircraftUntil or findAircraft() or not plane or not request or not resultRemote then
+	if not player.Team then
+		remotes.ChooseTeam:FireServer("BRICS")
 		return
 	end
-	if sp ~= nil and sp < plane.SpawnCost then
-		return
+	local spec = choices(player.Team.Name)[index]
+	if spec and not pending then
+		pending = true
+		remotes.RequestSpawn:FireServer(spec.Id, 1, "Base")
 	end
-
-	rejection = ""
-	pending = true
-	-- M1 uses the first loadout. The server validates the request and owns spawning.
-	request:FireServer(plane.Id, 1, if spawnInAir then "Base_Air" else "Base")
 end)
-
+remotes.Notify.OnClientEvent:Connect(function(_, reason)
+	message = reason
+end)
+remotes.SpawnResult.OnClientEvent:Connect(function(ok, reason)
+	pending = false
+	message = reason or ""
+	if ok then
+		open = false
+	end
+end)
 while gui.Parent do
-	bindSpawnResult()
-	local aircraft = findAircraft()
-	updateHud(aircraft)
-	if aircraft then
-		awaitingAircraftUntil = nil
-		rejection = ""
-	elseif awaitingAircraftUntil and os.clock() >= awaitingAircraftUntil then
-		awaitingAircraftUntil = nil
-		rejection = "Aircraft did not appear. Try spawning again."
-	end
-
-	local team, sp, plane, request = readSpawnOptions()
-	local message = rejection
-	if pending then
-		message = "Waiting for spawn result…"
-	elseif awaitingAircraftUntil then
-		message = "Waiting for aircraft…"
-	elseif not team then
-		message = "Waiting for team assignment…"
-	elseif not plane then
-		message = "Waiting for your team's aircraft data…"
-	elseif not request or not resultRemote then
-		message = "Waiting for server spawning…"
-	elseif sp ~= nil and sp < plane.SpawnCost then
-		message = "Not enough spawn points."
-	end
-
-	local ready = aircraft == nil
-		and not pending
-		and not awaitingAircraftUntil
-		and plane ~= nil
-		and request ~= nil
-		and resultRemote ~= nil
-		and (sp == nil or sp >= plane.SpawnCost)
-	menu.Point.Text = if spawnInAir then "Spawn point: base air" else "Spawn point: base runway"
+	local team = player.Team
+	local model = workspace.Aircraft:FindFirstChild(tostring(player.UserId))
+	local flying = model and model:GetAttribute("Pilot") == player.UserId
+	hud(if flying then model else nil)
+	toggle.Visible = team ~= nil and not flying
+	toggle.Text = if model then "Aircraft on apron · E" elseif open then "Close hangar" else "Open hangar"
+	local spec = team and choices(team.Name)[index]
+	menu.Heading.Text = if team then "Hangar" else "Choose your team"
 	menu.Update(
-		aircraft == nil,
-		team,
-		sp,
-		if plane then plane.DisplayName else nil,
-		if plane then plane.SpawnCost else nil,
+		not team or (open and not model),
+		team and team.Name,
+		player:GetAttribute("SP"),
+		spec and spec.DisplayName,
+		spec and spec.SpawnCost,
 		message,
-		ready
+		not pending
 	)
-	task.wait(0.1)
+	menu.Point.Text = if team then "Next aircraft" else teamLabel("NATO")
+	menu.Submit.Text = if team then "Call aircraft to apron" else teamLabel("BRICS")
+	if not team then
+		menu.Aircraft.Text = "Select a base to deploy on foot"
+	elseif spec then
+		menu.Aircraft.Text = spec.DisplayName .. "  ·  " .. spec.Class .. "  ·  " .. spec.SpawnCost .. " SP"
+		if message == "" then
+			menu.Status.Text = spec.Loadouts[1].Name
+		end
+	end
+	task.wait(0.15)
 end

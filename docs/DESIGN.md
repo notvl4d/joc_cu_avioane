@@ -13,11 +13,12 @@ and change it only in a PR that both people approve.
 
 ## 1. Core loop
 
-1. Join a server → get put on a team (**NATO** or **BRICS**, auto-balanced).
+1. Join a server → choose NATO or BRICS (server balances team size), then walk from the hangar.
 2. Open the spawn menu → pick an aircraft, a loadout and a spawn point (main base, or a captured airfield island).
    Each aircraft costs **Spawn Points (SP)**.
+   Call the aircraft to an available parking stand. Board at the cockpit with E. X exits a stopped aircraft on the ground.
 3. Fly, fight, capture islands, destroy AA and enemy targets → earn SP.
-4. Die → back to the spawn menu. Spend SP on bigger aircraft (bombers, the nuke bomber).
+4. Die → respawn on foot at your base. Spend SP on bigger aircraft (bombers, the nuke bomber).
 5. A team wins when the enemy's **tickets** reach 0 or the enemy's **HQ** is destroyed.
 
 Match length is about 20–30 minutes. Target is 16v16 players per server (32 max).
@@ -214,7 +215,7 @@ Workspace.Map
   Bases
     NATO   (Model)   attribute Team = "NATO"
       HQ           Part/Model, attribute Health = 5000
-      Spawns       Folder: Parts named "Runway" (plane spawns ON the part, facing its LookVector)
+      Spawns       Folder: Parts named "Foot" (avatar) and "Parking" (apron stands), plus "Runway" (plane spawns ON the part, facing its LookVector)
                            Parts named "Air" (air spawn at the part itself; place it high, e.g. 1000 m up)
                            Parts named "Helipad"
       AA           Folder: Models, attribute AAType = "Gun" | "ShortSAM" | "LongSAM",
@@ -261,12 +262,16 @@ Models are drawn bigger (3.57 studs per metre) so planes look right up close. Th
 ### 7.6 Remotes (`ReplicatedStorage.Remotes`, created by the server)
 | Name | Direction | Args | Used by |
 |---|---|---|---|
+| `ChooseTeam` | client → server | `faction: string` | faction menu |
+| `LeaveAircraft` | client → server | no args | parked pilot |
 | `RequestSpawn` | client → server | `aircraftId: string, loadoutIndex: number, spawnName: string` | UI (spawn menu) |
 | `SpawnResult` | server → client | `ok: boolean, reason: string?` | UI |
 | `Notify` | server → client(s) | `kind: string, text: string` (kinds: "Kill", "Death", "Capture", "NukeWarning", "Info") | UI (kill feed, banners) |
 | `Fire`, `SelectWeapon`, `Countermeasure`, `RequestLock`, `Crash` | client → server | internal | Claude's systems only |
 
-Spawn names: `"Base"`, `"Base_Air"`, `"Base_Helipad"`, or `"<IslandName>"` for an owned airfield island.
+The walking hangar requests `Base` for a parking stand. Aircraft `Pilot` is 0 while parked and the seated player’s UserId while boarded. The starter fighter for each faction costs 0 SP.
+
+Reserved spawn names: `"Base"`, `"Base_Air"`, `"Base_Helipad"`, or `"<IslandName>"` for an owned airfield island.
 
 ## 8. Work split
 

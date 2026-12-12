@@ -5,7 +5,7 @@ local Teams = game:GetService("Teams")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Aircraft = require(script.Parent.Aircraft)
 
-Players.CharacterAutoLoads = false -- players exist only as aircraft
+Players.CharacterAutoLoads = false
 
 for name, faction in Config.Factions do
 	if not Teams:FindFirstChild(name) then
@@ -20,7 +20,7 @@ end
 -- Remotes from docs/DESIGN.md 7.6
 local remotes = Instance.new("Folder")
 remotes.Name = "Remotes"
-for _, name in { "RequestSpawn", "SpawnResult", "Notify", "Crash" } do
+for _, name in { "RequestSpawn", "SpawnResult", "Notify", "Crash", "ChooseTeam", "LeaveAircraft" } do
 	local remote = Instance.new("RemoteEvent")
 	remote.Name = name
 	remote.Parent = remotes
@@ -37,19 +37,42 @@ for name in Config.Factions do
 end
 matchState.Parent = ReplicatedStorage
 
-local function smallestTeam(): Team
-	local best: Team? = nil
-	for name in Config.Factions do
-		local team = Teams[name] :: Team
-		if not best or #team:GetPlayers() < #best:GetPlayers() then
-			best = team
+remotes.ChooseTeam.OnServerEvent:Connect(function(player, name)
+	if player.Team or type(name) ~= "string" or not Config.Factions[name] then
+		return
+	end
+	local team = Teams[name]
+	for _, other in Teams:GetTeams() do
+		if other ~= team and #team:GetPlayers() > #other:GetPlayers() then
+			remotes.Notify:FireClient(player, "Info", "That team is full. Choose the other base.")
+			return
 		end
 	end
-	return best :: Team
-end
+	player.Team = team
+	player:LoadCharacterAsync()
+end)
 
 local function onPlayerAdded(player: Player)
-	player.Team = smallestTeam()
+	player.Neutral = true
+	player.CharacterAdded:Connect(function(character)
+		local root = character:WaitForChild("HumanoidRootPart", 10)
+		local humanoid = character:WaitForChild("Humanoid", 10)
+		if not root or not humanoid or not player.Team then
+			return
+		end
+		local marker = workspace.Map.Bases[player.Team.Name].Spawns:FindFirstChild("Foot")
+		if marker then
+			character:PivotTo(marker.CFrame + Vector3.yAxis * 4)
+		end
+		humanoid.Died:Once(function()
+			Aircraft.destroy(player, nil, false)
+			task.delay(2, function()
+				if player.Parent and player.Character == character then
+					player:LoadCharacterAsync()
+				end
+			end)
+		end)
+	end)
 	player:SetAttribute("SP", Config.StartingSP)
 	player:SetAttribute("Kills", 0)
 	player:SetAttribute("Deaths", 0)
