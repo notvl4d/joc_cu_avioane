@@ -102,11 +102,17 @@ game:GetService("RunService").RenderStepped:Connect(function()
 		end
 	end
 end)
+local radar = require(script.Parent.UI.Radar).new(gui)
+local contacts = {}
+remotes.Contacts.OnClientEvent:Connect(function(update)
+	contacts = update
+end)
 while gui.Parent do
 	local team = player.Team
 	local model = workspace.Aircraft:FindFirstChild(tostring(player.UserId))
 	local flying = model and model:GetAttribute("Pilot") == player.UserId
 	hud(if flying then model else nil)
+	radar(if flying then model else nil, contacts)
 	toggle.Visible = team ~= nil and not flying
 	toggle.Text = if model then "Aircraft on apron · E" elseif open then "Close hangar" else "Open hangar"
 	local spec = team and choices(team.Name)[index]

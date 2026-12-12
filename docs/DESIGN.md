@@ -96,7 +96,7 @@ Real specs are researched and stored in data files (see 7.2).
 - Simulates lift, drag, thrust and gravity, so energy matters: climbing loses speed and diving gains it.
   Stalls happen below stall speed, and G is limited to the aircraft's max G.
 - No damage-model physics (bent wings etc.) in the MVP. Damage is HP per section (engine, wings, tail, cockpit).
-- Controls (PC): mouse sets the desired heading, W/S throttle, A/D roll, Shift afterburner, Alt free look, C camera, brackets adjust sensitivity. X exits a stopped aircraft.
+- Controls (PC): mouse sets the desired heading, W/S throttle, A/D roll, Shift afterburner, Alt free look, C camera, brackets adjust sensitivity. Click fires the gun, R cycles hostile tracks, F releases the selected store, 1–4 select a pylon, Q/E release decoys. X exits a stopped aircraft.
   1–4 select weapon, Q flares, E chaff, C camera. Mobile and gamepad come later.
 - The helicopter flight model is separate: collective, cyclic and tail rotor, simplified.
 
@@ -262,6 +262,7 @@ Models are drawn bigger (3.57 studs per metre) so planes look right up close. Th
 ### 7.6 Remotes (`ReplicatedStorage.Remotes`, created by the server)
 | Name | Direction | Args | Used by |
 |---|---|---|---|
+| `Contacts` | server → pilot | array of `{id,x,z,ally,locked}` | relative radar blips |
 | `EnginePower` | pilot → server | `power: number, boost: boolean` | spatial engine mix and exhaust |
 | `ChooseTeam` | client → server | `faction: string` | faction menu |
 | `LeaveAircraft` | client → server | no args | parked pilot |
