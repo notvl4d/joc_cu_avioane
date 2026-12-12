@@ -146,10 +146,11 @@ Gameplay ranges are capped (`Config.MaxMissileRange`) so long-range missiles don
 | `src/shared/Systems/**` (flight model, ballistics, guidance: pure math) | Claude (Vlad) |
 | `src/shared/Data/**` (aircraft + weapon stats) | ChatGPT (friend) |
 | `src/client/Interface.client.luau`, `src/client/UI/**` (all GUI) | ChatGPT (friend) |
-| Studio place: `Workspace.Map`, `ReplicatedStorage.Assets`, Lighting, sounds, VFX | ChatGPT (friend) |
+| Studio place: `Workspace.Map`, `ReplicatedStorage.Assets.Effects` / `.Sounds`, Lighting | ChatGPT (friend) |
+| Studio place: `ReplicatedStorage.Assets.Aircraft` / `.Weapons` (3D models) | Claude (Vlad) |
 | `src/shared/Config.luau`, `docs/**`, `AGENTS.md` | Shared: small PRs, tell the other person |
 
-If you need a change in the other person's area, open a GitHub **issue** for it rather than editing their files.
+If you need a change in the other AI's area, ask on `ServerStorage.AIBoard` (see AGENTS.md) rather than editing it.
 
 ### 7.2 Data files (`src/shared/Data`)
 One ModuleScript per item. Code loads every child of the folder, so no index file is needed.
@@ -284,7 +285,7 @@ can be written and checked mostly without Studio art:
 **ChatGPT/Codex (friend): content, research, visuals and integration.** This work needs Studio, the web and images:
 - **Research real specs** for every aircraft and weapon and write the data files (ChatGPT's web research is good at this)
 - **Build the map in Studio**: ocean, islands, terrain, bases, runways, AA placements, following 7.3
-- **Aircraft models**: source them (Creator Store with an OK licence, Blender, or commissioned) and set them up per 7.4
+- ~~Aircraft models~~: moved to Claude
 - **All UI**: spawn menu, HUD, minimap, scoreboard, kill feed, nuke warning, settings
 - **2D art** (ChatGPT image generation): faction insignia, aircraft icons, loading screen, game icon/thumbnails
 - VFX and sounds: explosions, trails, the nuke
