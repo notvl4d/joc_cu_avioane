@@ -44,6 +44,20 @@ RunService:BindToRenderStep("AircraftCamera", Enum.RenderPriority.Camera.Value +
 		smoothRotation = body.CFrame.Rotation
 	end
 
+	for _, name in { "Engine", "Propeller", "Afterburner" } do
+		local sound = body:FindFirstChild(name)
+		if sound then
+			local filter = sound:FindFirstChild("CabinEQ")
+			if not filter then
+				filter = Instance.new("EqualizerSoundEffect")
+				filter.Name = "CabinEQ"
+				filter.HighGain = -14
+				filter.MidGain = -5
+				filter.Parent = sound
+			end
+			filter.Enabled = cockpit
+		end
+	end
 	if cockpit then
 		local seat = body:FindFirstChild("Cockpit")
 		camera.CFrame = if seat and seat:IsA("Attachment")

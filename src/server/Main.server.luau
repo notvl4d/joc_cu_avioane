@@ -28,7 +28,8 @@ for _, name in
 		"Crash",
 		"ChooseTeam",
 		"LeaveAircraft",
-		"EnginePower",
+		"ReturnAircraft",
+		"FlightInput",
 		"Fire",
 		"SelectWeapon",
 		"Countermeasure",
@@ -75,7 +76,11 @@ local function onPlayerAdded(player: Player)
 		if not root or not humanoid or not player.Team then
 			return
 		end
-		local marker = workspace.Map.Bases[player.Team.Name].Spawns:FindFirstChild("Foot")
+		local map = workspace:FindFirstChild("Map")
+		local bases = map and map:FindFirstChild("Bases")
+		local base = bases and bases:FindFirstChild(player.Team.Name)
+		local markers = base and base:FindFirstChild("Spawns")
+		local marker = markers and markers:FindFirstChild("Foot")
 		if marker then
 			character:PivotTo(marker.CFrame + Vector3.yAxis * 4)
 		end

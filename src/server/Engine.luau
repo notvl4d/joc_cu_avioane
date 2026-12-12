@@ -16,7 +16,8 @@ end
 function Engine.install(model, spec)
 	local body = model.Body
 	local loop = sound(body, if spec.Propeller then "Propeller" else "Engine", true)
-	local start = sound(body, "Start", false)
+	local start = if not spec.Propeller then sound(body, "Start", false) else nil
+	local burner = if spec.Afterburner ~= false then sound(body, "Afterburner", true) else nil
 	local plumes = {}
 	for _, attachment in body:GetChildren() do
 		if attachment:IsA("Attachment") and attachment.Name:match("^Engine%d+$") and spec.Afterburner ~= false then
@@ -45,6 +46,13 @@ function Engine.install(model, spec)
 	local function update()
 		local running = model:GetAttribute("EngineOn")
 		local boost = model:GetAttribute("Afterburner") == true and running == true
+		if burner then
+			if boost and not burner.IsPlaying then
+				burner:Play()
+			elseif not boost then
+				burner:Stop()
+			end
+		end
 		for _, fx in plumes do
 			fx.Enabled = boost
 		end

@@ -34,5 +34,9 @@ check(
 	"roll right lowers the right wing"
 )
 local takeoffRoll = fly(0, 1, none, 5, true)
-check(takeoffRoll.velocity.Magnitude > 30 and takeoffRoll.velocity.Y >= 0, "runway acceleration stays on the ground")
+check(
+	takeoffRoll.velocity.Magnitude > 0.9 * spec.DryThrust * 5 / ((spec.EmptyMass + spec.MaxTakeoffMass) / 2)
+		and takeoffRoll.velocity.Y >= 0,
+	"runway acceleration stays on the ground"
+)
 print("[SelfCheck] flight model checks done")
