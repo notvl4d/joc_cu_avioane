@@ -17,6 +17,7 @@ type Active = { model: Model, body: BasePart, spec: any, lastPos: Vector3, lastT
 
 local Aircraft = {}
 local active: { [Player]: Active } = {}
+local spawning: { [Player]: boolean } = {}
 local remotes: Folder
 
 local folder = Instance.new("Folder")
@@ -126,6 +127,9 @@ function Aircraft.destroy(player: Player, reason: string?, countDeath: boolean)
 		return
 	end
 	active[player] = nil
+	if player.ReplicationFocus == a.body then
+		player.ReplicationFocus = nil
+	end
 	local position = a.body.Position
 	local effect = asset("Effects", "Explosion")
 	if effect and effect:IsA("PVInstance") then
@@ -169,7 +173,7 @@ local function onRequestSpawn(player: Player, aircraftId: any, loadoutIndex: any
 	then
 		return fail("Unknown loadout")
 	end
-	if active[player] then
+	if active[player] or spawning[player] then
 		return fail("You are already flying")
 	end
 	-- shortcut: SP isn't charged yet because nothing earns SP until M2; charge spec.SpawnCost then.
@@ -177,6 +181,14 @@ local function onRequestSpawn(player: Player, aircraftId: any, loadoutIndex: any
 	local pivot, onGroundOrReason = chooseSpawn(spec.Faction, spawnName)
 	if not pivot then
 		return fail(onGroundOrReason :: string)
+	end
+
+	-- The pilot's client runs the physics, so the runway must exist there before the plane does.
+	spawning[player] = true
+	pcall(player.RequestStreamAroundAsync, player, pivot.Position, 10)
+	spawning[player] = nil
+	if not player.Parent then
+		return
 	end
 
 	local model = build(spec)
@@ -190,13 +202,17 @@ local function onRequestSpawn(player: Player, aircraftId: any, loadoutIndex: any
 		local box, size = model:GetBoundingBox()
 		model:PivotTo(model:GetPivot() + Vector3.new(0, pivot.Y - (box.Y - size.Y / 2) + 0.5, 0))
 	end
+	-- Players have no character, so streaming must be pointed at the plane or the pilot never receives it.
+	model.ModelStreamingMode = Enum.ModelStreamingMode.PersistentPerPlayer
 	model.Parent = folder
+	model:AddPersistentPlayer(player)
 
 	local body = model.PrimaryPart :: BasePart
 	if onGroundOrReason == false then
 		body.AssemblyLinearVelocity = pivot.LookVector * spec.StallSpeed * 2 * WS
 	end
 	body:SetNetworkOwner(player)
+	player.ReplicationFocus = body
 	active[player] = { model = model, body = body, spec = spec, lastPos = body.Position, lastTime = os.clock() }
 	remotes.SpawnResult:FireClient(player, true)
 end
