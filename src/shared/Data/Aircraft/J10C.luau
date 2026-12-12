@@ -1,0 +1,28 @@
+--!strict
+-- Approximate flight settings for this game's arcade handling.
+return {
+	Id = "J10C",
+	DisplayName = "Chengdu J-10C",
+	Country = "China",
+	Faction = "BRICS",
+	Class = "Fighter",
+	SpawnCost = 100,
+	Health = 120,
+	EmptyMass = 9800,
+	MaxTakeoffMass = 19200,
+	MaxThrust = 130000,
+	DryThrust = 79000,
+	WingArea = 36,
+	MaxSpeed = 560,
+	StallSpeed = 55,
+	MaxG = 8,
+	RollRate = 180,
+	Ceiling = 15000,
+	FuelTime = 900,
+	Stealth = false,
+	Propeller = false,
+	Afterburner = true,
+	Guns = { { Weapon = "GSh301", Ammo = 240 } },
+	Countermeasures = { Flares = 20, Chaff = 20 },
+	Loadouts = { { Name = "Air patrol", Pylons = { "R73", "R73" } } },
+}

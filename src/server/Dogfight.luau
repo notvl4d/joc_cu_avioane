@@ -182,6 +182,7 @@ local function launch(s)
 		end
 		local params = RaycastParams.new()
 		params.FilterDescendantsInstances = { s.model, s.player.Character }
+		local forward = s.body.CFrame.LookVector
 		local launched = os.clock()
 		task.spawn(function()
 			while shot.Parent and os.clock() - launched < 8 do
@@ -191,7 +192,7 @@ local function launch(s)
 				end
 				local step
 				if bomb then
-					step = (s.body.CFrame.LookVector * 90 - Vector3.yAxis * (40 + 70 * (os.clock() - launched))) * dt
+					step = (forward * 90 - Vector3.yAxis * (40 + 70 * (os.clock() - launched))) * dt
 				else
 					if states[target.player] ~= target or (target.decoy or 0) > launched then
 						break
@@ -207,8 +208,9 @@ local function launch(s)
 				if hit then
 					if bomb then
 						local island = hit.Instance:FindFirstAncestor("BombTarget")
-						if island and island:GetAttribute("Ready") ~= false then
+						if island and island:GetAttribute("Ready") ~= false and s.player.Parent then
 							island:SetAttribute("Ready", false)
+							remotes.Notify:FireClient(s.player, "Info", "Objective hit · +60 SP")
 							s.player:SetAttribute("SP", s.player:GetAttribute("SP") + 60)
 							task.delay(45, function()
 								if island.Parent then
@@ -304,16 +306,13 @@ function Dogfight.init(events)
 				local valid = false
 				for _, c in contacts(s) do
 					local rel = s.body.CFrame:PointToObjectSpace(c.state.body.Position)
-					table.insert(
-						lines,
-						{
-							id = c.state.spec.Id,
-							x = rel.X,
-							z = rel.Z,
-							ally = c.player.Team == player.Team,
-							locked = c.state == s.target,
-						}
-					)
+					table.insert(lines, {
+						id = c.state.spec.Id,
+						x = rel.X,
+						z = rel.Z,
+						ally = c.player.Team == player.Team,
+						locked = c.state == s.target,
+					})
 					if c.state == s.target then
 						valid = true
 					end

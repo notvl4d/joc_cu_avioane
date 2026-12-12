@@ -1,0 +1,28 @@
+--!strict
+-- Approximate flight settings for this game's arcade handling.
+return {
+	Id = "C130",
+	DisplayName = "C-130 Hercules",
+	Country = "Romania",
+	Faction = "NATO",
+	Class = "Transport",
+	SpawnCost = 50,
+	Health = 120,
+	EmptyMass = 34000,
+	MaxTakeoffMass = 70300,
+	MaxThrust = 240000,
+	DryThrust = 240000,
+	WingArea = 162,
+	MaxSpeed = 164,
+	StallSpeed = 45,
+	MaxG = 3,
+	RollRate = 45,
+	Ceiling = 10000,
+	FuelTime = 900,
+	Stealth = false,
+	Propeller = true,
+	Afterburner = false,
+	Guns = {},
+	Countermeasures = { Flares = 20, Chaff = 20 },
+	Loadouts = { { Name = "Base supplies", Pylons = {} } },
+}

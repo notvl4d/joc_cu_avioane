@@ -1,0 +1,28 @@
+--!strict
+-- Approximate flight settings for this game's arcade handling.
+return {
+	Id = "MiG15",
+	DisplayName = "MiG-15",
+	Country = "North Korea",
+	Faction = "BRICS",
+	Class = "Fighter",
+	SpawnCost = 25,
+	Health = 120,
+	EmptyMass = 3600,
+	MaxTakeoffMass = 6100,
+	MaxThrust = 26500,
+	DryThrust = 26500,
+	WingArea = 21,
+	MaxSpeed = 285,
+	StallSpeed = 44,
+	MaxG = 8,
+	RollRate = 180,
+	Ceiling = 15000,
+	FuelTime = 900,
+	Stealth = false,
+	Propeller = false,
+	Afterburner = false,
+	Guns = { { Weapon = "GSh301", Ammo = 240 } },
+	Countermeasures = { Flares = 0, Chaff = 0 },
+	Loadouts = { { Name = "Guns only", Pylons = {} } },
+}

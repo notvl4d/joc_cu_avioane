@@ -263,13 +263,16 @@ Models are drawn bigger (3.57 studs per metre) so planes look right up close. Th
 | Name | Direction | Args | Used by |
 |---|---|---|---|
 | `Contacts` | server → pilot | array of `{id,x,z,ally,locked}` | relative radar blips |
-| `EnginePower` | pilot → server | `power: number, boost: boolean` | spatial engine mix and exhaust |
+| `FlightInput` | pilot → server | four normalized axes and a boost boolean | server-owned flight, telemetry, audio and exhaust |
 | `ChooseTeam` | client → server | `faction: string` | faction menu |
+| `ReturnAircraft` | client → server | no args | return own parked airframe to hangar |
 | `LeaveAircraft` | client → server | no args | parked pilot |
 | `RequestSpawn` | client → server | `aircraftId: string, loadoutIndex: number, spawnName: string` | UI (spawn menu) |
 | `SpawnResult` | server → client | `ok: boolean, reason: string?` | UI |
 | `Notify` | server → client(s) | `kind: string, text: string` (kinds: "Kill", "Death", "Capture", "NukeWarning", "Info") | UI (kill feed, banners) |
 | `Fire`, `SelectWeapon`, `Countermeasure`, `RequestLock`, `Crash` | client → server | internal | Claude's systems only |
+
+Hangar roster: NATO F-16C, F/A-18E, F-22A, F-35A, Typhoon, Gripen, B-52H and Romanian C-130. BRICS Su-35S, J-10C, J-20, Su-57, Tejas, Su-30MKI, Su-22, MiG-15, H-6K and Tu-95MS. Expanded models use original stylized geometry and approximate arcade handling. Land for 10 uncontested seconds to secure airfields B/E. Deliver supplies in the C-130 and reload at the home apron. Bombers score against marked game objectives on A/C/D.
 
 The walking hangar requests `Base` for a parking stand. Aircraft `Pilot` is 0 while parked and the seated player’s UserId while boarded. The starter fighter for each faction costs 0 SP.
 

@@ -1,0 +1,28 @@
+--!strict
+-- Approximate flight settings for this game's arcade handling.
+return {
+	Id = "FA18E",
+	DisplayName = "F/A-18E Super Hornet",
+	Country = "USA",
+	Faction = "NATO",
+	Class = "Fighter",
+	SpawnCost = 100,
+	Health = 120,
+	EmptyMass = 14500,
+	MaxTakeoffMass = 29900,
+	MaxThrust = 196000,
+	DryThrust = 124000,
+	WingArea = 53,
+	MaxSpeed = 530,
+	StallSpeed = 55,
+	MaxG = 8,
+	RollRate = 180,
+	Ceiling = 15000,
+	FuelTime = 900,
+	Stealth = false,
+	Propeller = false,
+	Afterburner = true,
+	Guns = { { Weapon = "M61A1", Ammo = 240 } },
+	Countermeasures = { Flares = 20, Chaff = 20 },
+	Loadouts = { { Name = "Air patrol", Pylons = { "AIM9X", "AIM9X" } } },
+}

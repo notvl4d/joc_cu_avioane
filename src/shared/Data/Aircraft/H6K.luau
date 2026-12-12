@@ -1,0 +1,28 @@
+--!strict
+-- Approximate flight settings for this game's arcade handling.
+return {
+	Id = "H6K",
+	DisplayName = "Xian H-6K",
+	Country = "China",
+	Faction = "BRICS",
+	Class = "Bomber",
+	SpawnCost = 175,
+	Health = 160,
+	EmptyMass = 38000,
+	MaxTakeoffMass = 95000,
+	MaxThrust = 235000,
+	DryThrust = 235000,
+	WingArea = 165,
+	MaxSpeed = 270,
+	StallSpeed = 60,
+	MaxG = 3,
+	RollRate = 45,
+	Ceiling = 10000,
+	FuelTime = 900,
+	Stealth = false,
+	Propeller = false,
+	Afterburner = false,
+	Guns = {},
+	Countermeasures = { Flares = 20, Chaff = 20 },
+	Loadouts = { { Name = "Objective bombs", Pylons = { "PracticeBomb", "PracticeBomb" } } },
+}

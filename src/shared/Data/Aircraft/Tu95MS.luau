@@ -1,0 +1,28 @@
+--!strict
+-- Approximate flight settings for this game's arcade handling.
+return {
+	Id = "Tu95MS",
+	DisplayName = "Tupolev Tu-95",
+	Country = "Russia",
+	Faction = "BRICS",
+	Class = "Bomber",
+	SpawnCost = 175,
+	Health = 160,
+	EmptyMass = 90000,
+	MaxTakeoffMass = 185000,
+	MaxThrust = 500000,
+	DryThrust = 500000,
+	WingArea = 290,
+	MaxSpeed = 240,
+	StallSpeed = 60,
+	MaxG = 3,
+	RollRate = 45,
+	Ceiling = 10000,
+	FuelTime = 900,
+	Stealth = false,
+	Propeller = true,
+	Afterburner = false,
+	Guns = {},
+	Countermeasures = { Flares = 20, Chaff = 20 },
+	Loadouts = { { Name = "Objective bombs", Pylons = { "PracticeBomb", "PracticeBomb" } } },
+}

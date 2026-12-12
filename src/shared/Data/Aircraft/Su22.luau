@@ -1,0 +1,28 @@
+--!strict
+-- Approximate flight settings for this game's arcade handling.
+return {
+	Id = "Su22",
+	DisplayName = "Sukhoi Su-22",
+	Country = "Russia",
+	Faction = "BRICS",
+	Class = "Strike",
+	SpawnCost = 100,
+	Health = 120,
+	EmptyMass = 12200,
+	MaxTakeoffMass = 19400,
+	MaxThrust = 110000,
+	DryThrust = 76000,
+	WingArea = 35,
+	MaxSpeed = 490,
+	StallSpeed = 55,
+	MaxG = 8,
+	RollRate = 180,
+	Ceiling = 15000,
+	FuelTime = 900,
+	Stealth = false,
+	Propeller = false,
+	Afterburner = true,
+	Guns = { { Weapon = "GSh301", Ammo = 240 } },
+	Countermeasures = { Flares = 20, Chaff = 20 },
+	Loadouts = { { Name = "Air patrol", Pylons = { "R73", "R73" } } },
+}
