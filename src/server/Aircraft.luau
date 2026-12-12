@@ -209,6 +209,7 @@ local function onRequestSpawn(player: Player, aircraftId: any, loadoutIndex: any
 		model:PivotTo(model:GetPivot() + Vector3.new(0, pivot.Y - (box.Y - size.Y / 2) + 0.5, 0))
 	end
 	Engine.install(model, spec)
+	require(script.Parent.Dogfight).install(player, model, spec, loadoutIndex)
 	model.Parent = folder
 
 	local body = model.PrimaryPart :: BasePart

@@ -20,7 +20,22 @@ end
 -- Remotes from docs/DESIGN.md 7.6
 local remotes = Instance.new("Folder")
 remotes.Name = "Remotes"
-for _, name in { "RequestSpawn", "SpawnResult", "Notify", "Crash", "ChooseTeam", "LeaveAircraft", "EnginePower" } do
+for _, name in
+	{
+		"RequestSpawn",
+		"SpawnResult",
+		"Notify",
+		"Crash",
+		"ChooseTeam",
+		"LeaveAircraft",
+		"EnginePower",
+		"Fire",
+		"SelectWeapon",
+		"Countermeasure",
+		"RequestLock",
+		"Contacts",
+	}
+do
 	local remote = Instance.new("RemoteEvent")
 	remote.Name = name
 	remote.Parent = remotes
@@ -84,4 +99,5 @@ for _, player in Players:GetPlayers() do
 	onPlayerAdded(player)
 end
 
+require(script.Parent.Dogfight).init(remotes)
 Aircraft.init(remotes)
